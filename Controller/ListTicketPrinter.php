@@ -6,6 +6,8 @@
 namespace FacturaScripts\Plugins\Tickets\Controller;
 
 use FacturaScripts\Core\Lib\ExtendedController\ListController;
+use FacturaScripts\Core\Tools;
+use FacturaScripts\Core\Where;
 
 /**
  * @author Carlos García Gómez <carlos@facturascripts.com>
@@ -34,7 +36,13 @@ class ListTicketPrinter extends ListController
             ->addOrderBy(['id'], 'id')
             ->addOrderBy(['title'], 'title')
             ->addSearchFields(['title'])
-            ->setSettings('btnNew', false);
+            ->setSettings('btnNew', false)
+            ->addFilterPeriod('creationdate', 'creation-date', 'creationdate', true)
+            ->addFilterSelectWhere('printed', [
+                ['label' => Tools::trans('all'), 'where' => []],
+                ['label' => Tools::trans('no'), 'where' => [Where::eq('printed', false)]],
+                ['label' => Tools::trans('yes'), 'where' => [Where::eq('printed', true)]]
+            ]);
     }
 
     protected function createViewsTicketPrinter(string $viewName = 'ListTicketPrinter'): void

@@ -67,7 +67,13 @@ class EditTicketPrinter extends EditController
             ->addOrderBy(['creationdate'], 'date', 2)
             ->addSearchFields(['title'])
             ->disableColumn('printer')
-            ->setSettings('btnNew', false);
+            ->setSettings('btnNew', false)
+            ->addFilterPeriod('creationdate', 'creation-date', 'creationdate', true)
+            ->addFilterSelectWhere('printed', [
+                ['label' => Tools::trans('all'), 'where' => []],
+                ['label' => Tools::trans('no'), 'where' => [Where::eq('printed', false)]],
+                ['label' => Tools::trans('yes'), 'where' => [Where::eq('printed', true)]]
+            ]);
     }
 
     /**
