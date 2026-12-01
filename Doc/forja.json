@@ -1,0 +1,104 @@
+{
+    "User": {
+        "imprimir-un-ticket-de-factura.md": {
+            "idpublication": 1197,
+            "title": "Imprimir un ticket de factura",
+            "title_short": "Imprimir un ticket",
+            "permalink": "imprimir-un-ticket-de-factura",
+            "ordernum": 1,
+            "imageurl": "Doc/Assets/imprimir-un-ticket-de-factura/02-formulario-imprimir-ticket.png",
+            "icon": "fa-solid fa-receipt",
+            "color": "primary",
+            "visibility": true,
+            "keywords": "ticket,imprimir ticket,impresora de tickets,tpv,tickets,fsprinter,app impresora,ticket regalo,abrir cajon,copias,logotipo",
+            "controllers": "SendTicket,EditTicketPrinter,ListTicketPrinter",
+            "assets": {
+                "Assets/imprimir-un-ticket-de-factura/01-menu-imprimir-ticket.png": {
+                    "url": "/MyFiles/2026/12/8865_forja_4hpxssxemu_01_menu_imprimir_ticket.png?myft=17d77780542ed0062b98cc66c881f1538786ad10885f9f7debea764e40b02b94",
+                    "sha256": "21f2c4918347c870037f8e97847c59874189667b6362a1c54d2d355b3c10de4f"
+                },
+                "Assets/imprimir-un-ticket-de-factura/02-formulario-imprimir-ticket.png": {
+                    "url": "/MyFiles/2026/12/8866_forja_ebozkodhku_02_formulario_imprimir_ticket.png?myft=9bf2f8065d4621ff4f59e2dfc0b5dc53e7dda82aca0e18fd34def515675a3f24",
+                    "sha256": "8a03335ab7b61988e8a2014727e7a6013dd631f879a003908a111374757abac2"
+                },
+                "Assets/imprimir-un-ticket-de-factura/03-menu-administrador-tickets.png": {
+                    "url": "/MyFiles/2026/12/8867_forja_adijlcbdue_03_menu_administrador_tickets.png?myft=5c1a9b479970cabcefdc870d90284bd4331cf45819c19f426b6f031cc74a0872",
+                    "sha256": "ae8877dbb3931fadeaccefc1b4c31269aaf0622db4ba48c95a941d333cb65f6c"
+                },
+                "Assets/imprimir-un-ticket-de-factura/04-boton-nueva-impresora.png": {
+                    "url": "/MyFiles/2026/12/8868_forja_jxllmjgx6g_04_boton_nueva_impresora.png?myft=939e00241d4a0f4d31039d1842505894716e2ce3f6151342e30013730670076b",
+                    "sha256": "7bb32ed0aee664abb20a636273b43e23580b5c043d8495ac47397b0429bceca6"
+                },
+                "Assets/imprimir-un-ticket-de-factura/05-nueva-impresora.png": {
+                    "url": "/MyFiles/2026/12/8869_forja_jzlfcvy7dh_05_nueva_impresora.png?myft=844cbf1259109a277e697a0799f6b4163a9acbaeebe2760ad43149ec07122591",
+                    "sha256": "9af87875c5edb36a57108282ff58e9af0469feb55bfac908c23913584470b8ec"
+                },
+                "Assets/imprimir-un-ticket-de-factura/06-pestana-app.png": {
+                    "url": "/MyFiles/2026/12/8870_forja_wcxukmmd5g_06_pestana_app.png?myft=326bef74680b660a03da48ddd0cb65fe0cf5f4203179c6bab08e18b3e0d0010d",
+                    "sha256": "4fdaf97278f9046623965f21b878f87c07a0a29ffeed206d3ac59f459f206d04"
+                },
+                "Assets/imprimir-un-ticket-de-factura/07-opciones-impresora.png": {
+                    "url": "/MyFiles/2026/12/8871_forja_ycmec6kchj_07_opciones_impresora.png?myft=cdafb35f5b234edf1f4312d2571f5dcdb39127b4a14e4c4454a0e30fc361375e",
+                    "sha256": "562b9a4e2780a92511053649ba79647c10b912df3902888b5e7eb7d9a5263caf"
+                },
+                "Assets/imprimir-un-ticket-de-factura/08-imprimir-logo.png": {
+                    "url": "/MyFiles/2026/12/8872_forja_pkvzpfpmnl_08_imprimir_logo.png?myft=4c30fe53953ff481447567ad609624d32a1b4f79f2d4c8dabf9b89661cc5c3e5",
+                    "sha256": "45f3a1053b30eb05fc52ada20d691ee1202413150d2609fcbfa11b82920247af"
+                },
+                "Assets/imprimir-un-ticket-de-factura/09-historial-tickets.png": {
+                    "url": "/MyFiles/2026/12/8873_forja_pblvb3mglj_09_historial_tickets.png?myft=ba26e4ddd321fb429b766b59cf87fceead546e1dbcc122c750772c6a8b956793",
+                    "sha256": "0e782443ccea5d0e8a9599b3c3da7ca476be45fbebc7a09a161289d1c5d6532e"
+                }
+            }
+        },
+        "solucion-a-problemas-comunes-al-imprimir-tickets.md": {
+            "idpublication": 2511,
+            "title": "Solución a problemas comunes al imprimir tickets",
+            "title_short": "Problemas al imprimir tickets",
+            "permalink": "solucion-a-problemas-comunes-al-imprimir-tickets",
+            "ordernum": 100,
+            "imageurl": "Doc/Assets/solucion-a-problemas-comunes-al-imprimir-tickets/01-comprobar-conexion.png",
+            "icon": "fa-solid fa-screwdriver-wrench",
+            "color": "warning",
+            "visibility": true,
+            "keywords": "tickets no imprimen,problemas impresora,error websocket,comprobar conexion app,fsprinter,canal websocket,api key,url incorrecta,mac xattr",
+            "controllers": "SendTicket,EditTicketPrinter",
+            "assets": {
+                "Assets/solucion-a-problemas-comunes-al-imprimir-tickets/01-comprobar-conexion.png": {
+                    "url": "/MyFiles/2026/12/8874_forja_duyaz1qesk_01_comprobar_conexion.png?myft=b2e4e3bdae84143e2c4d2085ac145c96140e87290cd9d84669a72d279b678dee",
+                    "sha256": "45cdb875c82dfa592f1628499f3a67791906a8254186ec0514d735effb04ef3f"
+                },
+                "Assets/solucion-a-problemas-comunes-al-imprimir-tickets/02-estado-impresora.png": {
+                    "url": "/MyFiles/2026/12/8875_forja_6auatqijeq_02_estado_impresora.png?myft=416379986ca4d471f569dfc8bbefc2323b23edc675583061261a8ab220728ca9",
+                    "sha256": "d1a2c039f6409d71ad3a602e95314ae7d851e27ad10213bf7bff609499c3ed46"
+                },
+                "Assets/solucion-a-problemas-comunes-al-imprimir-tickets/03-url-y-api-key.png": {
+                    "url": "/MyFiles/2026/12/8876_forja_eng7mgbfsd_03_url_y_api_key.png?myft=b60a566ef409a83235f3032dc062f5863d298e669a0f7c6b2fb511270bfa45bf",
+                    "sha256": "730423acba42062c137f010774681b228937a3e98b39663aedfd6524c2e14a64"
+                },
+                "Assets/solucion-a-problemas-comunes-al-imprimir-tickets/04-aviso-mac.png": {
+                    "url": "/MyFiles/2026/12/8877_forja_rrwgj9ueqw_04_aviso_mac.png?myft=c775e1fe8caaa81f1f268e3f89c8c179ee42d23c87615370f157ade2de67b65d",
+                    "sha256": "1cda0907e7c4df2431774847b4f479e4d0e11fd97044bc3668b5f99046d9e93c"
+                },
+                "Assets/solucion-a-problemas-comunes-al-imprimir-tickets/05-tickets-pendientes.png": {
+                    "url": "/MyFiles/2026/12/8878_forja_c0qikyp6je_05_tickets_pendientes.png?myft=34ba68a4c3d034ae6a95271a7219bcb02e2726dda3419e778e2ff60dc47405b4",
+                    "sha256": "80618316ecc9a6fd28a827da3284fc06a73c4674cfb9f3216e0a55340907e071"
+                }
+            }
+        }
+    },
+    "Dev": {
+        "como-crear-un-nuevo-tipo-de-ticket.md": {
+            "idpublication": 2421,
+            "title": "Cómo crear un nuevo tipo de ticket",
+            "title_short": "Crear un tipo de ticket",
+            "permalink": "como-crear-un-nuevo-tipo-de-ticket-en-facturascripts",
+            "ordernum": 100,
+            "icon": "fa-solid fa-code",
+            "color": "dark",
+            "visibility": true,
+            "keywords": "BaseTicket,SendTicket,addFormat,ticket personalizado,escpos,ExtensionsTrait,setBody,setHeader,setFooter,setOpenDrawer,setLines",
+            "controllers": "SendTicket"
+        }
+    }
+}
