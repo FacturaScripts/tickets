@@ -25,27 +25,51 @@ use Mike42\Escpos\Printer;
 use FacturaScripts\Dinamic\Model\Contacto;
 
 /**
+ * Base de los formatos de ticket: construye con mike42/escpos-php, sobre una impresora virtual, los comandos
+ * ESC/POS de la cabecera, el cuerpo y el pie, y los devuelve en base64.
+ *
+ * Ofrece los puntos de extensión setHeaderBefore/After, setBodyBefore/After y setFooterBefore/After
+ * (mediante ExtensionsTrait en las clases hijas).
+ *
  * @author Carlos García Gómez      <carlos@facturascripts.com>
  * @author Daniel Fernández Giménez <contacto@danielfg.es>
  */
 abstract class BaseTicket
 {
-    /** @var DummyPrintConnector */
+    /** @var DummyPrintConnector Conector virtual que acumula los comandos generados. */
     protected static $connector;
 
-    /** @var Printer */
+    /** @var Printer Impresora ESC/POS sobre el conector virtual. */
     protected static $escpos;
 
-    /** @var Translator */
+    /** @var Translator Traductor para los textos del ticket. */
     protected static $i18n;
 
-    /** @var array */
+    /** @var array|null Líneas a imprimir en lugar de las del documento (null usa las del documento). */
     protected static $lines;
 
+    /** @var bool Si es true, se añade el comando de abrir cajón al cuerpo del ticket. */
     private static $openDrawer = false;
 
+    /**
+     * Genera el ticket del documento y lo guarda para que la app lo imprima.
+     *
+     * @param ModelClass $model Documento a imprimir.
+     * @param TicketPrinter $printer Impresora de destino.
+     * @param User $user Usuario que imprime.
+     * @param Agente|null $agent Agente que se asocia al ticket, si lo hay.
+     *
+     * @return bool true si se ha guardado el ticket.
+     */
     abstract public static function print(ModelClass $model, TicketPrinter $printer, User $user, ?Agente $agent = null): bool;
 
+    /**
+     * Establece las líneas a imprimir en lugar de las del documento (por ejemplo, para pre-tickets). Con null se vuelven a usar las del documento.
+     *
+     * @param array|null $lines Líneas del documento.
+     *
+     * @return void
+     */
     public static function setLines(?array $lines = null): void
     {
         static::$lines = $lines;
@@ -62,6 +86,11 @@ abstract class BaseTicket
         static::$openDrawer = $openDrawer;
     }
 
+    /**
+     * Cierra el ticket: avanza papel, abre el cajón si procede, corta y devuelve los comandos en base64.
+     *
+     * @return string
+     */
     protected static function getBody(): string
     {
         // dejamos espacio
@@ -85,11 +114,26 @@ abstract class BaseTicket
         return base64_encode($body);
     }
 
+    /**
+     * Devuelve las líneas a imprimir: las establecidas con setLines() o las del documento.
+     *
+     * @param ModelClass $model Documento.
+     *
+     * @return array
+     */
     protected static function getLines(ModelClass $model): array
     {
         return self::$lines ?? $model->getLines();
     }
 
+    /**
+     * Devuelve el texto con las formas de pago: los recibos si es factura o los anticipos (plugin PrePagos) si no.
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora (ancho de línea).
+     *
+     * @return string Texto del bloque o cadena vacía si no hay formas de pago.
+     */
     protected static function getPaymentMethods(ModelClass $model, TicketPrinter $printer): string
     {
         $paymentMethods = [];
@@ -161,6 +205,14 @@ abstract class BaseTicket
             . "\n\n";
     }
 
+    /**
+     * Devuelve el texto con los recibos de la factura: vencimiento, fecha de pago e importe, con totales pagado y pendiente.
+     *
+     * @param ModelClass $model Factura.
+     * @param TicketPrinter $printer Impresora (ancho de línea).
+     *
+     * @return string Texto del bloque o cadena vacía si no hay recibos.
+     */
     protected static function getReceipts(ModelClass $model, TicketPrinter $printer): string
     {
         $paid = 0;
@@ -206,6 +258,14 @@ abstract class BaseTicket
             . sprintf("%" . $widthTotal . "s", Tools::number($total - $paid)) . "\n\n";
     }
 
+    /**
+     * Agrupa las líneas por IVA y recargo y calcula base, importe de IVA y de recargo aplicando el descuento global.
+     *
+     * @param ModelClass $model Documento.
+     * @param array $lines Líneas del documento.
+     *
+     * @return array
+     */
     protected static function getSubtotals(ModelClass $model, array $lines): array
     {
         $subtotals = [];
@@ -238,6 +298,14 @@ abstract class BaseTicket
         return $subtotals;
     }
 
+    /**
+     * Devuelve los números de serie de la línea (plugin Trazabilidad) ajustados al ancho indicado.
+     *
+     * @param ModelClass $line Línea del documento.
+     * @param int $width Ancho disponible para el texto.
+     *
+     * @return string Texto o cadena vacía si no hay trazabilidad.
+     */
     protected static function getTrazabilidad(ModelClass $line, int $width): string
     {
         if (empty($line->referencia) || false === Plugins::isEnabled('Trazabilidad')) {
@@ -301,6 +369,11 @@ abstract class BaseTicket
             . sprintf("%10s", '') . "\n";
     }
 
+    /**
+     * Inicializa el traductor y la impresora virtual. Debe llamarse al principio de cada print().
+     *
+     * @return void
+     */
     protected static function init(): void
     {
         static::$i18n = new Translator();
@@ -311,6 +384,14 @@ abstract class BaseTicket
         static::$escpos->initialize();
     }
 
+    /**
+     * Imprime la tabla de líneas según las columnas activadas en la impresora (cantidad, referencia o descripción, neto o total, precios, descuento y trazabilidad).
+     *
+     * @param TicketPrinter $printer Impresora con las preferencias.
+     * @param array $lines Líneas a imprimir.
+     *
+     * @return void
+     */
     protected static function printLines(TicketPrinter $printer, array $lines): void
     {
         $th = '';
@@ -402,6 +483,13 @@ abstract class BaseTicket
         static::$escpos->text($printer->getDashLine() . "\n");
     }
 
+    /**
+     * Prepara un texto para la impresora: lo convierte a UTF-8 válido y sustituye acentos y símbolos por caracteres ASCII.
+     *
+     * @param string|null $txt Texto original.
+     *
+     * @return string
+     */
     protected static function sanitize(?string $txt): string
     {
         if ($txt === null || $txt === '') {
@@ -487,6 +575,15 @@ abstract class BaseTicket
         return $result !== null ? $result : $txt;
     }
 
+    /**
+     * Imprime el cuerpo de documentos de venta: líneas, descuentos globales, bases e impuestos, IRPF, total, formas de pago y recibos.
+     * Para otros modelos solo ejecuta los hooks.
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora.
+     *
+     * @return void
+     */
     protected static function setBody(ModelClass $model, TicketPrinter $printer): void
     {
         $extensionVar = new static();
@@ -610,6 +707,14 @@ abstract class BaseTicket
         $extensionVar->pipe('setBodyAfter', $model, $printer);
     }
 
+    /**
+     * Imprime el pie del ticket configurado en la impresora.
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora.
+     *
+     * @return void
+     */
     protected static function setFooter(ModelClass $model, TicketPrinter $printer): void
     {
         $extensionVar = new static();
@@ -627,6 +732,15 @@ abstract class BaseTicket
         $extensionVar->pipe('setFooterAfter', $model, $printer);
     }
 
+    /**
+     * Imprime la cabecera: logo, datos de la empresa, título, fecha, divisa, datos del cliente, dirección de envío y texto de cabecera.
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora.
+     * @param string $title Título del ticket.
+     *
+     * @return void
+     */
     protected static function setHeader(ModelClass $model, TicketPrinter $printer, string $title): void
     {
         $extensionVar = new static();
@@ -738,6 +852,14 @@ abstract class BaseTicket
         $extensionVar->pipe('setHeaderAfter', $model, $printer);
     }
 
+    /**
+     * Imprime el nombre del terminal si TPVneo está activo, la impresora lo pide y el documento viene de un terminal.
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora.
+     *
+     * @return void
+     */
     protected static function setHeaderTPV(ModelClass $model, TicketPrinter $printer): void
     {
         if (

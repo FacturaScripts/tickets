@@ -18,10 +18,18 @@ use FacturaScripts\Dinamic\Lib\Tickets\PaymentReceipt;
 use Twig\TwigFunction;
 
 /**
+ * Arranque del plugin Tickets: registra la opción de exportación «Ticket», los formatos de ticket
+ * de los documentos de venta, las funciones Twig para comunicar con la app FSPrinter y activa la API.
+ *
  * @author Carlos García Gómez <carlos@facturascripts.com>
  */
 final class Init extends InitClass
 {
+    /**
+     * Se ejecuta en cada carga: añade la exportación «Ticket», registra los formatos y las funciones Twig.
+     *
+     * @return void
+     */
     public function init(): void
     {
         ExportManager::addOption('Ticket', 'ticket', 'fa-solid fa-receipt');
@@ -29,16 +37,32 @@ final class Init extends InitClass
         $this->loadTwigFunctions();
     }
 
+    /**
+     * Se ejecuta al desinstalar el plugin. No hace nada: las tablas y las claves de API se conservan.
+     *
+     * @return void
+     */
     public function uninstall(): void
     {
     }
 
+    /**
+     * Se ejecuta al instalar o actualizar el plugin: activa la API de FacturaScripts, necesaria para que la app recoja los tickets.
+     *
+     * @return void
+     */
     public function update(): void
     {
         // activamos la API
         $this->setAPI();
     }
 
+    /**
+     * Registra en SendTicket los formatos «normal» y «gift» de presupuestos, pedidos, albaranes y facturas de cliente,
+     * y «receipt» para los recibos de cliente. No hace nada si SendTicket no está disponible en Dinamic.
+     *
+     * @return void
+     */
     private function loadFormatTickets(): void
     {
         $sendTicketClass = '\\FacturaScripts\\Dinamic\\Controller\\SendTicket';
@@ -55,6 +79,11 @@ final class Init extends InitClass
         $sendTicketClass::addFormat(PaymentReceipt::class, 'ReciboCliente', 'receipt');
     }
 
+    /**
+     * Añade las funciones Twig mc20printerWs (obsoleta), fsprinterWs y fsprinterChannel.
+     *
+     * @return void
+     */
     private function loadTwigFunctions(): void
     {
         // se mantiene por compatibilidad hacia atrás, pero se recomienda usar fsprinterWs
@@ -72,6 +101,11 @@ final class Init extends InitClass
         }));
     }
 
+    /**
+     * Activa la API en los ajustes por defecto, salvo que la clave de API esté definida en la configuración (FS_API_KEY).
+     *
+     * @return void
+     */
     private function setAPI(): void
     {
         // si hay clave de API en el config, no hacemos nada

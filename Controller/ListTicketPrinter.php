@@ -10,10 +10,17 @@ use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 
 /**
+ * Listado de impresoras y de tickets, con filtros de periodo y de estado de impresión.
+ *
  * @author Carlos García Gómez <carlos@facturascripts.com>
  */
 class ListTicketPrinter extends ListController
 {
+    /**
+     * Datos de la página: menú de administración, título e icono.
+     *
+     * @return array
+     */
     public function getPageData(): array
     {
         $data = parent::getPageData();
@@ -23,12 +30,24 @@ class ListTicketPrinter extends ListController
         return $data;
     }
 
+    /**
+     * Crea las vistas de impresoras y de tickets.
+     *
+     * @return void
+     */
     protected function createViews()
     {
         $this->createViewsTicketPrinter();
         $this->createViewsTicket();
     }
 
+    /**
+     * Añade el listado de tickets (sin botón de nuevo) con filtros de fecha y de impresos.
+     *
+     * @param string $viewName Nombre de la vista.
+     *
+     * @return void
+     */
     protected function createViewsTicket(string $viewName = 'ListTicket'): void
     {
         $this->addView($viewName, 'Ticket', 'tickets', 'fa-solid fa-receipt')
@@ -45,6 +64,13 @@ class ListTicketPrinter extends ListController
             ]);
     }
 
+    /**
+     * Añade el listado de impresoras.
+     *
+     * @param string $viewName Nombre de la vista.
+     *
+     * @return void
+     */
     protected function createViewsTicketPrinter(string $viewName = 'ListTicketPrinter'): void
     {
         $this->addView($viewName, 'TicketPrinter', 'printers', 'fa-solid fa-print')

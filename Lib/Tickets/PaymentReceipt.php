@@ -13,6 +13,8 @@ use FacturaScripts\Dinamic\Model\TicketPrinter;
 use FacturaScripts\Dinamic\Model\User;
 
 /**
+ * Ticket de un recibo de cliente: factura, cliente, número, fecha, importe y fecha de pago o vencimiento.
+ *
  * @author Carlos García Gómez      <carlos@facturascripts.com>
  * @author Daniel Fernández Giménez <contacto@danielfg.es>
  */
@@ -20,6 +22,16 @@ class PaymentReceipt extends BaseTicket
 {
     use ExtensionsTrait;
 
+    /**
+     * Genera el ticket y lo guarda como pendiente de imprimir (cuerpo en base64).
+     *
+     * @param ModelClass $model Recibo de cliente.
+     * @param TicketPrinter $printer Impresora de destino.
+     * @param User $user Usuario que imprime.
+     * @param Agente|null $agent Agente que se asocia al ticket (no se usa en este formato).
+     *
+     * @return bool true si se ha guardado el ticket.
+     */
     public static function print(ModelClass $model, TicketPrinter $printer, User $user, ?Agente $agent = null): bool
     {
         static::init();
@@ -39,6 +51,14 @@ class PaymentReceipt extends BaseTicket
         return $ticket->save();
     }
 
+    /**
+     * Imprime los datos del recibo (factura, cliente, importe, fechas y observaciones).
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora.
+     *
+     * @return void
+     */
     protected static function setBody(ModelClass $model, TicketPrinter $printer): void
     {
         static::$escpos->setTextSize($printer->font_size, $printer->font_size);

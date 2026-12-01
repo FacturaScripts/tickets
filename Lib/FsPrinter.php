@@ -8,10 +8,26 @@ namespace FacturaScripts\Plugins\Tickets\Lib;
 use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\TicketPrinter;
 
+/**
+ * Calcula el canal y la URL del relay websocket con el que el servidor avisa a la app FSPrinter.
+ *
+ * El canal es único por instalación: se obtiene del hash de la URL del sitio normalizada.
+ */
 class FsPrinter
 {
+    /** @var string URL base del relay de FSPrinter. */
     private const BASE_URL = 'https://ai.factura.city/fsprinter/';
 
+    /**
+     * Devuelve el canal (hash md5) de una instalación a partir de la URL de su sitio.
+     *
+     * Si la URL es localhost, 127.0.0.1 o ::1 se añade la apikey de la primera impresora para evitar
+     * que dos instalaciones locales compartan canal.
+     *
+     * @param string $siteUrl URL del sitio.
+     *
+     * @return string
+     */
     public static function channel(string $siteUrl): string
     {
         $normalized = self::normalize($siteUrl);
@@ -35,6 +51,13 @@ class FsPrinter
         return substr(self::channel(Tools::siteUrl()), -4);
     }
 
+    /**
+     * Indica si la URL apunta a la propia máquina (localhost, 127.0.0.1 o ::1).
+     *
+     * @param string $url URL a comprobar.
+     *
+     * @return bool
+     */
     public static function isLocalhost(string $url): bool
     {
         $parts = parse_url(trim($url));
@@ -46,6 +69,14 @@ class FsPrinter
         return in_array($host, ['localhost', '127.0.0.1', '[::1]', '::1'], true);
     }
 
+    /**
+     * Normaliza una URL: recorta espacios, pasa esquema y host a minúsculas, quita el puerto por defecto,
+     * la barra final, la query y el fragmento. Si no es una URL con esquema y host, la devuelve recortada.
+     *
+     * @param string $url URL original.
+     *
+     * @return string
+     */
     public static function normalize(string $url): string
     {
         $url = trim($url);
@@ -78,11 +109,21 @@ class FsPrinter
         return $result;
     }
 
+    /**
+     * Devuelve la URL del relay a la que se envían las peticiones para la app de esta instalación.
+     *
+     * @return string
+     */
     public static function printUrl(): string
     {
         return self::BASE_URL . self::channel(Tools::siteUrl()) . '/print';
     }
 
+    /**
+     * Devuelve la apikey de la primera impresora (por id) o una cadena vacía si no hay ninguna.
+     *
+     * @return string
+     */
     private static function firstPrinterApiKey(): string
     {
         $printers = (new TicketPrinter())->all([], ['id' => 'ASC'], 0, 1);

@@ -13,6 +13,8 @@ use FacturaScripts\Dinamic\Model\TicketPrinter;
 use FacturaScripts\Dinamic\Model\User;
 
 /**
+ * Ticket regalo: igual que el normal pero el cuerpo solo muestra cantidad y referencia o descripción, sin precios.
+ *
  * @author Carlos García Gómez      <carlos@facturascripts.com>
  * @author Daniel Fernández Giménez <contacto@danielfg.es>
  */
@@ -20,6 +22,16 @@ class Gift extends BaseTicket
 {
     use ExtensionsTrait;
 
+    /**
+     * Genera el ticket y lo guarda como pendiente de imprimir (cuerpo en base64).
+     *
+     * @param ModelClass $model Documento de venta a imprimir.
+     * @param TicketPrinter $printer Impresora de destino.
+     * @param User $user Usuario que imprime.
+     * @param Agente|null $agent Agente que se asocia al ticket, si lo hay.
+     *
+     * @return bool true si se ha guardado el ticket.
+     */
     public static function print(ModelClass $model, TicketPrinter $printer, User $user, ?Agente $agent = null): bool
     {
         static::init();
@@ -43,6 +55,14 @@ class Gift extends BaseTicket
         return $ticket->save();
     }
 
+    /**
+     * Imprime solo la tabla de cantidad y referencia o descripción de las líneas, sin precios ni totales.
+     *
+     * @param ModelClass $model Documento.
+     * @param TicketPrinter $printer Impresora.
+     *
+     * @return void
+     */
     protected static function setBody(ModelClass $model, TicketPrinter $printer): void
     {
         $extensionVar = new static();

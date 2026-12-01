@@ -11,6 +11,9 @@ use FacturaScripts\Core\Tools;
 use FacturaScripts\Dinamic\Model\Agente;
 
 /**
+ * Ticket generado para imprimir: contiene los comandos ESC/POS (o texto) que la app FSPrinter recoge por la API
+ * y envía a la impresora indicada en idprinter.
+ *
  * @author Carlos García Gómez <carlos@facturascripts.com>
  */
 class Ticket extends ModelClass
@@ -50,6 +53,11 @@ class Ticket extends ModelClass
     /** @var string Título del ticket. */
     public $title;
 
+    /**
+     * Inicializa el ticket: sin versión de app, sin base64, fecha de creación actual y sin imprimir.
+     *
+     * @return void
+     */
     public function clear(): void
     {
         parent::clear();
@@ -59,6 +67,11 @@ class Ticket extends ModelClass
         $this->printed = false;
     }
 
+    /**
+     * Devuelve la impresora del ticket (vacía si no existe).
+     *
+     * @return TicketPrinter
+     */
     public function getPrinter(): TicketPrinter
     {
         $printer = new TicketPrinter();
@@ -66,6 +79,11 @@ class Ticket extends ModelClass
         return $printer;
     }
 
+    /**
+     * Crea antes las tablas de las que depende (agentes e impresoras) y luego la del ticket.
+     *
+     * @return string SQL adicional de la instalación.
+     */
     public function install(): string
     {
         // dependencias
@@ -75,6 +93,12 @@ class Ticket extends ModelClass
         return parent::install();
     }
 
+    /**
+     * Guarda el ticket: normaliza el cuerpo si no es base64, limpia el HTML del título y, si ya está impreso,
+     * calcula en printdelay los segundos transcurridos desde su creación.
+     *
+     * @return bool
+     */
     public function save(): bool
     {
         $this->body = $this->base64 ? $this->body : $this->sanitize($this->body);
@@ -88,16 +112,36 @@ class Ticket extends ModelClass
         return parent::save();
     }
 
+    /**
+     * Nombre de la tabla del modelo.
+     *
+     * @return string
+     */
     public static function tableName(): string
     {
         return "tickets_docs";
     }
 
+    /**
+     * Devuelve la URL del ticket; para el listado ('list') devuelve la de su impresora.
+     *
+     * @param string $type Tipo de URL (auto, list, edit, new).
+     * @param string $list Prefijo del controlador de listado.
+     *
+     * @return string
+     */
     public function url(string $type = 'auto', string $list = 'List'): string
     {
         return $type === 'list' ? $this->getPrinter()->url() : parent::url($type, $list);
     }
 
+    /**
+     * Quita HTML y sustituye acentos y símbolos no imprimibles por equivalentes ASCII.
+     *
+     * @param string|null $txt Texto original.
+     *
+     * @return string
+     */
     protected function sanitize(?string $txt): string
     {
         $changes = ['/à/' => 'a', '/á/' => 'a', '/â/' => 'a', '/ã/' => 'a', '/ä/' => 'a',

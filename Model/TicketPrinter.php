@@ -13,6 +13,9 @@ use FacturaScripts\Dinamic\Model\ApiAccess;
 use FacturaScripts\Dinamic\Model\ApiKey;
 
 /**
+ * Impresora de tickets: guarda las preferencias de impresión y la clave de API con la que la app FSPrinter
+ * recoge los tickets pendientes.
+ *
  * @author Carlos García Gómez      <carlos@facturascripts.com>
  * @author Daniel Fernández Giménez <contacto@danielfg.es>
  */
@@ -20,6 +23,7 @@ class TicketPrinter extends ModelClass
 {
     use ModelTrait;
 
+    /** @var int Segundos sin actividad a partir de los cuales la impresora se considera desconectada. */
     const MAX_INACTIVITY = 600;
 
     /** @var string Clave de la API key asociada a la impresora. */
@@ -112,6 +116,11 @@ class TicketPrinter extends ModelClass
     /** @var int Tamaño de fuente del título del ticket. */
     public $title_font_size;
 
+    /**
+     * Inicializa la impresora con los valores por defecto (48 caracteres por línea, tamaños de fuente y opciones de impresión).
+     *
+     * @return void
+     */
     public function clear(): void
     {
         parent::clear();
@@ -139,11 +148,21 @@ class TicketPrinter extends ModelClass
         $this->title_font_size = 2;
     }
 
+    /**
+     * Elimina la impresora y su clave de API.
+     *
+     * @return bool
+     */
     public function delete(): bool
     {
         return parent::delete() && $this->getApiKey()->delete();
     }
 
+    /**
+     * Devuelve la clave de API de la impresora (vacía si no existe).
+     *
+     * @return ApiKey
+     */
     public function getApiKey(): ApiKey
     {
         $apikey = new ApiKey();
@@ -151,6 +170,13 @@ class TicketPrinter extends ModelClass
         return $apikey;
     }
 
+    /**
+     * Devuelve los bytes de un comando de impresora.
+     *
+     * @param string $command 'cut' (cortar) u 'open' (abrir cajón).
+     *
+     * @return string Bytes del comando o cadena vacía si es desconocido.
+     */
     public function getCommandStr(string $command): string
     {
         return match ($command) {
@@ -160,6 +186,11 @@ class TicketPrinter extends ModelClass
         };
     }
 
+    /**
+     * Devuelve una línea de guiones del ancho de la impresora (linelen).
+     *
+     * @return string
+     */
     public function getDashLine(): string
     {
         $line = '';
@@ -171,11 +202,13 @@ class TicketPrinter extends ModelClass
     }
 
     /**
-     * Abre la caja de una impresora
-     * 
-     * Esto lo consigue creando un ticket vacío que solo contiene la instrucción de abrir cajón
-     * 
-     * @return true si se ha enviado la instrucción de abrir cajón y false en cambio.
+     * Abre el cajón de la impresora.
+     *
+     * Lo consigue creando un ticket que solo contiene el comando de abrir cajón.
+     *
+     * @param string|null $codagent Código del agente al que se asocia el ticket, si lo hay.
+     *
+     * @return bool true si se ha guardado el ticket con la instrucción de abrir cajón y false en caso contrario.
      */
     public function openDrawer(?string $codagent = null): bool
     {
@@ -196,6 +229,11 @@ class TicketPrinter extends ModelClass
         return $ticket->save();
     }
 
+    /**
+     * Crea antes la tabla de claves de API y luego la de impresoras.
+     *
+     * @return string SQL adicional de la instalación.
+     */
     public function install(): string
     {
         // dependencias
@@ -204,11 +242,21 @@ class TicketPrinter extends ModelClass
         return parent::install();
     }
 
+    /**
+     * Indica si la app ha dado señales de actividad en los últimos MAX_INACTIVITY segundos.
+     *
+     * @return bool
+     */
     public function isActive(): bool
     {
         return !empty($this->lastactivity) && time() - strtotime($this->lastactivity) < self::MAX_INACTIVITY;
     }
 
+    /**
+     * Guarda la impresora: si es nueva crea su clave de API, copia la clave y limpia el HTML de nombre, cabecera y pie.
+     *
+     * @return bool
+     */
     public function save(): bool
     {
         if (empty($this->idapikey) && false === $this->newApiKey()) {
@@ -224,11 +272,21 @@ class TicketPrinter extends ModelClass
         return parent::save();
     }
 
+    /**
+     * Nombre de la tabla del modelo.
+     *
+     * @return string
+     */
     public static function tableName(): string
     {
         return "tickets_printers";
     }
 
+    /**
+     * Crea una clave de API para la impresora con permisos GET y PUT sobre los recursos ticketes y ticketprinteres.
+     *
+     * @return bool
+     */
     protected function newApiKey(): bool
     {
         $apikey = new ApiKey();

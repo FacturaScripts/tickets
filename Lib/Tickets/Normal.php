@@ -13,6 +13,8 @@ use FacturaScripts\Dinamic\Model\TicketPrinter;
 use FacturaScripts\Dinamic\Model\User;
 
 /**
+ * Formato de ticket completo: cabecera, líneas con precios según la impresora, impuestos, totales, formas de pago y pie.
+ *
  * @author Carlos García Gómez      <carlos@facturascripts.com>
  * @author Daniel Fernández Giménez <contacto@danielfg.es>
  */
@@ -20,6 +22,16 @@ class Normal extends BaseTicket
 {
     use ExtensionsTrait;
 
+    /**
+     * Genera el ticket y lo guarda como pendiente de imprimir (cuerpo en base64).
+     *
+     * @param ModelClass $model Documento de venta a imprimir.
+     * @param TicketPrinter $printer Impresora de destino.
+     * @param User $user Usuario que imprime.
+     * @param Agente|null $agent Agente que se asocia al ticket, si lo hay.
+     *
+     * @return bool true si se ha guardado el ticket.
+     */
     public static function print(ModelClass $model, TicketPrinter $printer, User $user, ?Agente $agent = null): bool
     {
         static::init();

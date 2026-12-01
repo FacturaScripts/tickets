@@ -11,25 +11,47 @@ use FacturaScripts\Core\Tools;
 use FacturaScripts\Core\Where;
 
 /**
+ * Edición de una impresora de tickets, con la pestaña de descarga de la app y el listado de sus tickets.
+ *
  * @author Carlos García Gómez <carlos@facturascripts.com>
  */
 class EditTicketPrinter extends EditController
 {
+    /**
+     * Clave de API de la impresora, que se introduce en la app.
+     *
+     * @return string
+     */
     public function getAppKey(): string
     {
         return $this->getModel()->apikey;
     }
 
+    /**
+     * URL del sitio, que se introduce en la app.
+     *
+     * @return string
+     */
     public function getAppUrl(): string
     {
         return Tools::siteUrl();
     }
 
+    /**
+     * Nombre del modelo que edita el controlador.
+     *
+     * @return string
+     */
     public function getModelClassName(): string
     {
         return 'TicketPrinter';
     }
 
+    /**
+     * Datos de la página: menú de administración, título e icono.
+     *
+     * @return array
+     */
     public function getPageData(): array
     {
         $data = parent::getPageData();
@@ -39,6 +61,11 @@ class EditTicketPrinter extends EditController
         return $data;
     }
 
+    /**
+     * Crea la vista principal sin botones de opciones ni imprimir, y las pestañas de la app y de tickets.
+     *
+     * @return void
+     */
     protected function createViews(): void
     {
         parent::createViews();
@@ -54,11 +81,25 @@ class EditTicketPrinter extends EditController
         $this->createViewsTicket();
     }
 
+    /**
+     * Añade la pestaña con los enlaces de descarga de la app y la comprobación de conexión.
+     *
+     * @param string $viewName Nombre de la vista.
+     *
+     * @return void
+     */
     protected function createViewsDownloadApp(string $viewName = 'app'): void
     {
         $this->addHtmlView($viewName, 'Tab/DownloadPrinterApp', 'TicketPrinter', 'app', 'fa-solid fa-desktop');
     }
 
+    /**
+     * Añade el listado de tickets de la impresora, con filtros de fecha y de estado de impresión.
+     *
+     * @param string $viewName Nombre de la vista.
+     *
+     * @return void
+     */
     protected function createViewsTicket(string $viewName = 'ListTicket'): void
     {
         $this->addListView($viewName, 'Ticket', 'tickets', 'fa-solid fa-receipt')
@@ -77,10 +118,12 @@ class EditTicketPrinter extends EditController
     }
 
     /**
-     * Load view data.
+     * Carga los datos de cada vista: la impresora (asignando el usuario actual si es nueva) y sus tickets.
      *
-     * @param string $viewName
-     * @param BaseView $view
+     * @param string $viewName Nombre de la vista.
+     * @param BaseView $view Vista a cargar.
+     *
+     * @return void
      */
     protected function loadData($viewName, $view)
     {

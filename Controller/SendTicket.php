@@ -13,22 +13,34 @@ use FacturaScripts\Dinamic\Model\Ticket;
 use FacturaScripts\Dinamic\Model\TicketPrinter;
 
 /**
+ * Pantalla para imprimir un documento como ticket: permite elegir formato, número de copias, impresora y
+ * si abrir el cajón, y crea los tickets que luego recoge la app FSPrinter.
+ *
  * @author Carlos García Gómez <carlos@facturascripts.com>
  */
 class SendTicket extends Controller
 {
-    /** @var string */
+    /** @var string Nombre de la clase del modelo del documento a imprimir. */
     public $modelClassName = '';
 
-    /** @var string */
+    /** @var string Código (clave primaria) del documento a imprimir. */
     public $modelCode = '';
 
-    /** @var TicketPrinter[] */
+    /** @var TicketPrinter[] Impresoras disponibles, de la más nueva a la más antigua. */
     public $printers = [];
 
-    /** @var array */
+    /** @var array Formatos registrados, agrupados por nombre de modelo. */
     private static $formats = [];
 
+    /**
+     * Registra un formato de ticket para un modelo. Si esa clase ya está registrada para el modelo, no hace nada.
+     *
+     * @param string $className Clase del formato (extiende BaseTicket).
+     * @param string $modelName Nombre del modelo de documento (por ejemplo FacturaCliente).
+     * @param string $label Etiqueta (clave de traducción) que se muestra al usuario.
+     *
+     * @return void
+     */
     public static function addFormat(string $className, string $modelName, string $label): void
     {
         // si ya existe un formato con la misma className, no hacemos nada
@@ -48,11 +60,23 @@ class SendTicket extends Controller
         ];
     }
 
+    /**
+     * Devuelve los formatos registrados para un modelo.
+     *
+     * @param string $modelClassName Nombre del modelo.
+     *
+     * @return array Lista de formatos con className, label y modelName.
+     */
     public static function getFormats(string $modelClassName): array
     {
         return self::$formats[$modelClassName] ?? [];
     }
 
+    /**
+     * Datos de la página: menú de ventas (oculta del menú), título e icono.
+     *
+     * @return array
+     */
     public function getPageData(): array
     {
         $data = parent::getPageData();
@@ -63,6 +87,16 @@ class SendTicket extends Controller
         return $data;
     }
 
+    /**
+     * Carga el documento y las impresoras y ejecuta la acción pedida (print o get-escpos).
+     * Si el documento no existe, muestra la plantilla de error.
+     *
+     * @param mixed $response Respuesta HTTP.
+     * @param mixed $user Usuario conectado.
+     * @param mixed $permissions Permisos de la página.
+     *
+     * @return void
+     */
     public function privateCore(&$response, $user, $permissions)
     {
         parent::privateCore($response, $user, $permissions);
@@ -92,6 +126,14 @@ class SendTicket extends Controller
         }
     }
 
+    /**
+     * Genera el ESC/POS del documento y lo devuelve en JSON ({ok, data} o {ok, error}), borrando el ticket temporal.
+     * Ya no tiene ninguna vista que lo use en el plugin.
+     *
+     * @param ModelClass $model Documento a imprimir.
+     *
+     * @return void
+     */
     protected function getEscposAction(ModelClass $model): void
     {
         $this->setTemplate(false);
@@ -170,6 +212,13 @@ class SendTicket extends Controller
         $this->response->setContent(json_encode(['ok' => true, 'data' => $allRawData]));
     }
 
+    /**
+     * Devuelve la impresora cargada con ese id, o una vacía si no está.
+     *
+     * @param int $id Identificador de la impresora.
+     *
+     * @return TicketPrinter
+     */
     protected function getPrinter(int $id): TicketPrinter
     {
         foreach ($this->printers as $printer) {
@@ -181,11 +230,25 @@ class SendTicket extends Controller
         return new TicketPrinter();
     }
 
+    /**
+     * Carga todas las impresoras, de la más nueva a la más antigua.
+     *
+     * @return void
+     */
     protected function loadPrinters(): void
     {
         $this->printers = TicketPrinter::all([], ['creationdate' => 'DESC']);
     }
 
+    /**
+     * Crea los tickets (una o varias copias) del documento con el formato e impresora elegidos y redirige al documento.
+     * El cajón solo se abre en la primera copia.
+     *
+     * @param ModelClass $model Documento a imprimir.
+     * @param bool $openDrawer Si es true, se abre el cajón al imprimir.
+     *
+     * @return void
+     */
     protected function printAction(ModelClass $model, bool $openDrawer = false): void
     {
         $formatClass = $this->request->request->get('format', '');
