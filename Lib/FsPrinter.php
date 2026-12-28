@@ -15,7 +15,7 @@ use FacturaScripts\Dinamic\Model\TicketPrinter;
  */
 class FsPrinter
 {
-    /** @var string URL base del relay de FSPrinter. */
+    /** @var string URL base del relay de FSPrinter si config.php no define FSPRINTER_URL. */
     private const BASE_URL = 'https://ai.factura.city/fsprinter/';
 
     /**
@@ -112,11 +112,16 @@ class FsPrinter
     /**
      * Devuelve la URL del relay a la que se envían las peticiones para la app de esta instalación.
      *
+     * Para usar otro servidor, por ejemplo uno local en desarrollo, se define en config.php:
+     * define('FSPRINTER_URL', 'https://mi-servidor/fsprinter/');
+     *
      * @return string
      */
     public static function printUrl(): string
     {
-        return self::BASE_URL . self::channel(Tools::siteUrl()) . '/print';
+        $baseUrl = trim((string)Tools::config('fsprinter_url', '')) ?: self::BASE_URL;
+
+        return rtrim($baseUrl, '/') . '/' . self::channel(Tools::siteUrl()) . '/print';
     }
 
     /**

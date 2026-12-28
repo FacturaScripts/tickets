@@ -31,7 +31,9 @@ Formatos: `Normal` (todo), `Gift` (solo cantidad y descripción, sin precios), `
 
 ### Canal con la app (`Lib/FsPrinter.php`)
 
-La URL del relay es `BASE_URL + md5(siteUrl normalizada) + '/print'`. `normalize()` iguala mayúsculas, puerto por defecto,
+La URL del relay es la base + `md5(siteUrl normalizada) + '/print'`. La base es la constante `FSPRINTER_URL` de
+`config.php` si está definida (para probar con un ai-server local) y, si no, `BASE_URL`. La app debe compilarse contra
+ese mismo servidor (`--dart-define=RELAY_HOST=...`). `normalize()` iguala mayúsculas, puerto por defecto,
 barra final y query para que variaciones triviales no creen canales distintos. Si la URL es localhost/127.0.0.1/::1,
 se añade la apikey de la primera impresora para que dos instalaciones locales no compartan canal (`369894a`).
 `channelSuffix()` da los 4 últimos caracteres para comprobar visualmente que app y servidor usan el mismo canal.

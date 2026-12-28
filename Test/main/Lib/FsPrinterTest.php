@@ -144,4 +144,17 @@ final class FsPrinterTest extends TestCase
         $b = md5(FsPrinter::normalize('https://example.com'));
         $this->assertSame($a, $b);
     }
+
+    public function testPrintUrlUsesConfigConstant(): void
+    {
+        // sin la constante se usa el relay de siempre
+        $this->assertFalse(defined('FSPRINTER_URL'));
+        $this->assertStringStartsWith('https://ai.factura.city/fsprinter/', FsPrinter::printUrl());
+        $this->assertStringEndsWith('/print', FsPrinter::printUrl());
+
+        // con ella cambia el servidor, pero no el canal, y da igual la barra final
+        $path = substr(FsPrinter::printUrl(), strlen('https://ai.factura.city/fsprinter/'));
+        define('FSPRINTER_URL', 'https://relay.example.com/fsprinter');
+        $this->assertSame('https://relay.example.com/fsprinter/' . $path, FsPrinter::printUrl());
+    }
 }
