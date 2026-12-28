@@ -59,7 +59,7 @@ Al guardar, el programa genera la **API key** de la impresora y abre su ficha. D
 
 ![Pestaña app de la impresora, con el botón Descargar App marcado con el 1, la URL con el 2, la API key con el 3 y el botón Comprobar conexión con la app con el 4](../Assets/imprimir-un-ticket-de-factura/06-pestana-app.png)
 
-1. Pulsa **Descargar App** y elige tu sistema: Windows 10/11 (64 bits), Mac Apple Silicon o Mac Intel, o Linux (.deb, .rpm o .appImage).
+1. Pulsa **Descargar App** y elige tu sistema: Windows 10/11 (64 bits), Mac Apple Silicon o Mac Intel, Linux (.deb, .rpm o .appImage) o Android (.apk).
 2. Instala la app y ábrela.
 3. Selecciona tu impresora, copia en la app la **URL** y la **API key** (cada una tiene un botón para copiarla) y pulsa **Probar conexión** en la app.
 4. Deja la app abierta.
