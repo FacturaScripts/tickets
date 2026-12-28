@@ -9,6 +9,7 @@ use FacturaScripts\Core\Lib\Calculator;
 use FacturaScripts\Dinamic\Lib\Tickets\Gift;
 use FacturaScripts\Dinamic\Model\Cliente;
 use FacturaScripts\Dinamic\Model\FacturaCliente;
+use FacturaScripts\Dinamic\Model\PagoCliente;
 use FacturaScripts\Dinamic\Model\TicketPrinter;
 use FacturaScripts\Dinamic\Model\User;
 use FacturaScripts\Test\Traits\DefaultSettingsTrait;
@@ -25,6 +26,9 @@ final class GiftTest extends TestCase
         self::setDefaultSettings();
         self::installAccountingPlan();
         self::removeTaxRegularization();
+
+        // al borrar la factura se consultan los pagos dentro de una transacción, donde no se puede crear su tabla
+        new PagoCliente();
     }
 
     // probar que se puede imprimir un ticket
